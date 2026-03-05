@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SU9Ana_W2 – WTTV Mannschaft 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+  :root {
+    --bg:#0d0f14; --bg2:#13161e; --bg3:#1a1f2b; --border:#2a3040;
+    --acc:#a78bfa; --green:#4ade80; --yellow:#fbbf24; --red:#f87171;
+    --orange:#fb923c; --text:#e2e8f0; --dim:#7a8899; --bright:#ffffff;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;}
+  .header-title span{color:var(--bright);}50%{opacity:.3}}
+
+  .container{max-width:1100px;margin:0 auto;padding:28px 24px;display:grid;gap:28px;}
+  .section-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .card-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .card-title{font-weight:600;font-size:14px;color:var(--bright);}
+  .card-body{padding:18px;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+
+  .big-score{display:flex;align-items:center;justify-content:center;gap:24px;padding:20px 0;}
+  .big-score .team{font-size:15px;font-weight:600;color:var(--bright);text-align:center;flex:1;}
+  .big-score .team.su9{color:var(--acc);}
+  .big-score .score{font-family:var(--mono);font-size:48px;font-weight:600;}
+  .big-score .score.w{color:var(--green);}
+  .big-score .score.d{color:var(--yellow);}
+  .big-score .score.l{color:var(--red);}
+  .big-score .meta{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;margin-top:4px;}
+
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:8px 14px;font-family:var(--mono);}
+  .stat-chip .n{color:var(--dim);font-size:9px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:3px;}
+  .stat-chip .v{color:var(--bright);font-size:15px;font-weight:600;}
+
+  .analysis{background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.2);border-radius:4px;padding:14px 16px;font-size:13px;line-height:1.8;}
+  .analysis strong{color:var(--acc);}
+  .analysis .warn{color:var(--yellow);font-weight:600;}
+  .analysis .good{color:var(--green);font-weight:600;}
+  .analysis .bad{color:var(--red);font-weight:600;}
+  .analysis .orange{color:var(--orange);font-weight:600;}
+
+  .games-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px;}
+  .game-cell{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:6px 8px;}
+  .game-cell .gid{font-family:var(--mono);color:var(--dim);font-size:9px;display:block;margin-bottom:2px;}
+  .game-cell .gplayer{color:var(--text);font-size:10px;display:block;margin-bottom:3px;line-height:1.3;}
+  .game-cell .gresult{font-family:var(--mono);font-weight:600;font-size:12px;}
+  .game-cell .gresult.w{color:var(--green);}
+  .game-cell .gresult.l{color:var(--red);}
+  .game-cell .gresult.wo{color:var(--yellow);}
+  .game-cell.doppel{background:rgba(167,139,250,.07);border-color:rgba(167,139,250,.3);}
+
+  .player-card{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:14px;}
+  .player-name{font-weight:600;font-size:14px;color:var(--bright);margin-bottom:2px;}
+  .player-sub{font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:10px;}
+  .pstats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .pstat .pn{font-family:var(--mono);font-size:9px;color:var(--dim);display:block;}
+  .pstat .pv{font-family:var(--mono);font-size:16px;font-weight:600;}
+  .pbar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-bottom:6px;}
+  .pbar-fill{height:100%;border-radius:2px;}
+  .perf-detail{font-size:11px;color:var(--dim);line-height:1.5;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{padding:8px 12px;text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--border);white-space:nowrap;}
+  td{padding:8px 12px;border-bottom:1px solid rgba(42,48,64,.4);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr.su9-row{background:rgba(167,139,250,.08);}
+  tr.su9-row td{color:var(--bright);}
+  tr.hl{background:rgba(251,191,36,.06);}
+
+  .match-list{list-style:none;display:grid;gap:8px;}
+  .match-item{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:12px 16px;}
+  .match-header{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;}
+  .match-runde{font-family:var(--mono);font-size:10px;color:var(--dim);}
+  .match-teams{font-weight:600;font-size:13px;color:var(--bright);flex:1;}
+  .match-score{font-family:var(--mono);font-size:17px;font-weight:600;}
+  .match-score.w{color:var(--green);}
+  .match-score.d{color:var(--yellow);}
+  .match-score.l{color:var(--red);}
+  .match-note{font-size:11px;color:var(--dim);}
+
+  .next-box{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.3);border-radius:6px;padding:20px;}
+  .next-label{font-family:var(--mono);font-size:11px;color:var(--yellow);letter-spacing:.1em;margin-bottom:10px;}
+  .next-teams{font-size:20px;font-weight:700;color:var(--bright);margin-bottom:4px;}
+  .next-meta{font-family:var(--mono);font-size:12px;color:var(--dim);}
+
+  footer{text-align:center;padding:20px;font-family:var(--mono);font-size:11px;color:var(--dim);border-top:1px solid var(--border);margin-top:10px;}
+</style>
+</head>
+<body>
+
+
+<div class="container">
+
+<!-- ══════════════════════════ 01 ══════════════════════════ -->
+<div>
+  <div class="section-label">01 — Aktuelles Ergebnis</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">DG2 · Runde 5 · Do 26.02.2026 · Heim</span>
+    </div>
+    <div class="card-body">
+      <div class="big-score">
+        <div><div class="team su9">SU9 2</div><div class="meta">Heim</div></div>
+        <div><div class="score d">5 : 5</div><div class="meta">Unentschieden · +1 Punkt</div></div>
+        <div><div class="team">SKFL 12</div><div class="meta">Gast · Rang 4</div></div>
+      </div>
+      <div class="stat-row" style="justify-content:center;margin-bottom:16px;">
+        <div class="stat-chip"><span class="n">Mannschaftspunkte</span><span class="v" style="color:var(--yellow)">+1</span></div>
+        <div class="stat-chip"><span class="n">SU9 Gesamtpunkte</span><span class="v" style="color:var(--yellow)">8</span></div>
+        <div class="stat-chip"><span class="n">SU9 Rang</span><span class="v" style="color:var(--yellow)">6 / 10</span></div>
+      </div>
+      <div class="analysis">
+        Gegen SKFL 12 (Rang 4) ein akzeptables Ergebnis — aber auch hier wurde ein möglicher Sieg knapp verpasst.
+        <strong>Reindl</strong> war stark (2/3 Einzel + Doppelsieg), <strong>Löffler</strong> holte 2/3,
+        <strong>Petro</strong> blieb mit 0/3 enttäuschend.
+        Das Doppel Reindl/Löffler gewann souverän 3:0 — <span class="good">klare Stärke dieses Paares.</span>
+        Der Unterschied zu einem Sieg: Spiel I (Petro 0:3 vs Nöbauer) und Spiel VI (Petro 1:3 vs Manu) —
+        Petro ist in beiden Begegnungen ohne Punkt.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 02 ══════════════════════════ -->
+<div>
+  <div class="section-label">02 — Unsere Spielerleistung · DG2 R5 vs SKFL 12</div>
+  <div class="two-col">
+
+    <div class="player-card">
+      <div class="player-name">Hannes Löffler · Position A</div>
+      <div class="player-sub">DG2 R5 · Einzel 2/3 · Doppel: Sieg</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einzelsiege</span><span class="pv" style="color:var(--green)">2</span></div>
+        <div class="pstat"><span class="pn">Einzelnied.</span><span class="pv" style="color:var(--yellow)">1</span></div>
+        <div class="pstat"><span class="pn">Doppel</span><span class="pv" style="color:var(--green)">✓</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:67%;background:var(--green)"></div></div>
+      <div class="perf-detail">
+        II vs Strauß: <span style="color:var(--green)">3:0 ✓</span> ·
+        V vs Nöbauer: <span style="color:var(--red)">0:3 ✗</span> ·
+        VIII vs Manu: <span style="color:var(--green)">3:1 ✓</span> ·
+        IIIA Doppel: <span style="color:var(--green)">3:0 ✓</span>
+      </div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Heinz Reindl · Position B</div>
+      <div class="player-sub">DG2 R5 · Einzel 2/3 · Doppel: Sieg · Bester des Spiels</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einzelsiege</span><span class="pv" style="color:var(--green)">2</span></div>
+        <div class="pstat"><span class="pn">Einzelnied.</span><span class="pv" style="color:var(--yellow)">1</span></div>
+        <div class="pstat"><span class="pn">Doppel</span><span class="pv" style="color:var(--green)">✓</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:67%;background:var(--green)"></div></div>
+      <div class="perf-detail">
+        III vs Manu: <span style="color:var(--green)">3:0 ✓</span> ·
+        VII vs Strauß: <span style="color:var(--green)">3:1 ✓</span> ·
+        IX vs Nöbauer: <span style="color:var(--red)">1:3 ✗</span> ·
+        IIIA Doppel: <span style="color:var(--green)">3:0 ✓</span>
+      </div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Branko Petro · Position C</div>
+      <div class="player-sub">DG2 R5 · Einzel 0/3 · kein Doppel</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einzelsiege</span><span class="pv" style="color:var(--red)">0</span></div>
+        <div class="pstat"><span class="pn">Einzelnied.</span><span class="pv" style="color:var(--red)">3</span></div>
+        <div class="pstat"><span class="pn">Doppel</span><span class="pv" style="color:var(--dim)">—</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:0%;background:var(--red)"></div></div>
+      <div class="perf-detail">
+        I vs Nöbauer: <span style="color:var(--red)">0:3 ✗</span> ·
+        VI vs Manu: <span style="color:var(--red)">1:3 ✗</span> ·
+        X vs Strauß: <span style="color:var(--red)">1:3 ✗</span>
+        <br><span style="color:var(--red)">⚠ 0/3 — strukturelle Schwachstelle auf Position C</span>
+      </div>
+    </div>
+
+  </div>
+  <div class="analysis" style="margin-top:12px">
+    <strong>Fazit DG2 R5:</strong> Löffler und Reindl lieferten solide 2/3 — das Doppel Reindl/Löffler (3:0) ist die klare
+    Stärke dieser Mannschaft. <span class="bad">Petro mit 0/3 war der Bremsblock</span> — drei verlorene Einzelspiele gegen
+    einen Gegner auf vergleichbarem Niveau kosten den möglichen Sieg. Wenn Petro auch nur 1/3 geholt hätte: 6:4 Sieg.
+  </div>
+</div>
+
+<!-- ══════════════════════════ 03 ══════════════════════════ -->
+<div>
+  <div class="section-label">03 — Der Gegner · SKFL 12</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="stat-row" style="margin-bottom:14px">
+        <div class="stat-chip"><span class="n">Rang</span><span class="v" style="color:var(--yellow)">4 / 10</span></div>
+        <div class="stat-chip"><span class="n">Punkte</span><span class="v">14</span></div>
+        <div class="stat-chip"><span class="n">S-U-N</span><span class="v">5-4-4</span></div>
+        <div class="stat-chip"><span class="n">Sp-V</span><span class="v">60:52</span></div>
+      </div>
+      <table style="margin-bottom:14px">
+        <thead><tr><th>Spieler</th><th>S / N</th><th>RL</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Robert Nöbauer</strong></td><td>19:13</td><td>1142 ± 45</td></tr>
+          <tr><td>Adrian Manu</td><td>17:15</td><td>1082 ± 44</td></tr>
+          <tr><td>Peter Simunek</td><td>12:10</td><td>1099 ± 62</td></tr>
+          <tr><td>Pia Strauß</td><td>3:12</td><td>888 ± 55</td></tr>
+        </tbody>
+      </table>
+      <div class="analysis">
+        SKFL 12 ist ein ausgeglichenes Mittelfeld-Team. <strong>Nöbauer</strong> (RL 1142) ist der zuverlässigste Spieler (19:13).
+        <strong>Manu</strong> (RL 1082) ist variabel, <strong>Strauß</strong> (RL 888) die klare Schwachstelle — nur 3:12.
+        Im Hinspiel (DG1 R5) gewann SKFL 12 auswärts 6:1 gegen SU9 2 — ein deutlicher Sieg, der zeigt,
+        dass SKFL 12 im direkten Vergleich stärker ist. Das Remis im Rückspiel (5:5) war daher bereits eine Verbesserung.
+        <span class="warn">Direktbilanz: 0 Siege, 1 Remis, 1 Niederlage.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 04 ══════════════════════════ -->
+<div>
+  <div class="section-label">04 — Spiel-Details · Kreuzmatrix DG2 R5</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">SU9 2 vs SKFL 12 · Endstand 5:5</span>
+    </div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px;font-family:var(--mono)">
+        SU9 2: A=Löffler · B=Reindl · C=Petro &nbsp;|&nbsp; SKFL12: X=Nöbauer · Y=Strauß · Z=Manu
+      </div>
+      <div class="games-grid">
+        <div class="game-cell"><span class="gid">I · A vs X</span><span class="gplayer">Petro vs Nöbauer</span><span class="gresult l">0:3 ✗</span></div>
+        <div class="game-cell"><span class="gid">II · B vs Y</span><span class="gplayer">Löffler vs Strauß</span><span class="gresult w">3:0 ✓</span></div>
+        <div class="game-cell"><span class="gid">III · C vs Z</span><span class="gplayer">Reindl vs Manu</span><span class="gresult w">3:0 ✓</span></div>
+        <div class="game-cell doppel"><span class="gid">IIIA ♦ Doppel</span><span class="gplayer">Reindl/Löffler vs Nöbauer/Strauß</span><span class="gresult w">3:0 ✓</span></div>
+        <div class="game-cell"><span class="gid">IV · B vs X</span><span class="gplayer">Hannes Löffler vs Nöbauer</span><span class="gresult l">0:3 ✗</span></div>
+        <div class="game-cell"><span class="gid">V · A vs Z</span><span class="gplayer">Branko Petro vs Manu</span><span class="gresult l">1:3 ✗</span></div>
+        <div class="game-cell"><span class="gid">VI · C vs Y</span><span class="gplayer">Heinz Reindl vs Strauß</span><span class="gresult w">3:1 ✓</span></div>
+        <div class="game-cell"><span class="gid">VII · B vs Z</span><span class="gplayer">Hannes Löffler vs Manu</span><span class="gresult w">3:1 ✓</span></div>
+        <div class="game-cell"><span class="gid">VIII · C vs X</span><span class="gplayer">Heinz Reindl vs Nöbauer</span><span class="gresult l">1:3 ✗</span></div>
+        <div class="game-cell"><span class="gid">IX · A vs Y</span><span class="gplayer">Branko Petro vs Strauß</span><span class="gresult l">1:3 ✗</span></div>
+      </div>
+      <div class="analysis" style="margin-top:14px">
+        <strong>Spielverlauf:</strong> Nach III stand es 2:1 für SU9. Doppel → 3:1. Dann Einbruch:
+        IV, V verloren → 3:3. Reindl holt VI → 4:3. Löffler holt VII → 5:3. Dann zwei Niederlagen (VIII, IX) → 5:5.<br><br>
+        <strong>Muster:</strong> SU9 führte 5:3 — und verlor dann noch zweimal.
+        <span class="bad">Petro 0/3</span> inklusive einer Niederlage gegen Strauß (RL 888, nur 3:12 S/N) —
+        das ist eine der schwächsten Spielerinnen der Liga.
+        <span class="warn">Nöbauer schlug beide Gegner (Petro I, Löffler IV) — er ist für SU9 2 schwer zu schlagen.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 05 ══════════════════════════ -->
+<div>
+  <div class="section-label">05 — Gesamtanalyse & Ausblick Saison 2025/26</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="analysis">
+        <strong>Stärken:</strong> Löffler und Reindl bilden ein solides Kernpaar.
+        Das Doppel <span class="good">Reindl/Löffler ist mit 5/7 (71%) die größte Stärke</span> der Mannschaft —
+        zuverlässiger Punktelieferant. Reindl hat mit ~56% die beste Einzelquote.
+        Auswärtssieg bei SOK2 (2:6) und Heimsieg im Hinspiel gegen UNO2 (5:5) zeigen Potenzial.<br><br>
+
+        <strong>Schwächen:</strong> <span class="bad">Branko Petro als Position C ist strukturell zu schwach</span> —
+        Saisonbilanz nur ~22%. Wenn Petro 0/3 spielt (was oft passiert), ist ein Sieg praktisch unmöglich.
+        Außerdem: Wechselnde Aufstellungen (Ishak, Gotthart, Huang, Ramadan als Gäste) zeigen
+        mangelnde Stammkader-Tiefe.<br><br>
+
+        <span class="warn">Kritisch:</span> 3 Niederlagen mit 6:1 (DOEB3 auswärts, NFS10 heim, SKFL12 auswärts Hinspiel)
+        — gegen stärkere Gegner ist die Mannschaft klar überfordert.<br><br>
+
+        <span class="good">Positiv:</span> Rang 6 mit 8 Punkten aus 13 Spielen ist Mittelfeldposition —
+        kein Abstiegsrisiko bei 5 noch offenen Spielen. Mit 3 weiteren Siegen wäre Rang 4–5 erreichbar.<br><br>
+
+        <strong>Empfehlungen:</strong><br>
+        1. Reindl/Löffler als festes Stamm-Doppel beibehalten<br>
+        2. Stärkeren Spieler für Position C suchen (Gastspiel möglich laut Gastspielregel)<br>
+        3. Petro nur bei fehlendem Alternativ einsetzen
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 06 ══════════════════════════ -->
+<div>
+  <div class="section-label">06 — Nächstes Spiel</div>
+  <div class="next-box">
+    <div class="next-label">▶ HEUTE · Do 05.03.2026 · 19:00 Uhr · AUSWÄRTS · DG2 R6</div>
+    <div class="next-teams">HAK 4 – SU9 2</div>
+    <div class="next-meta">Hakoah Wien · DG2 Runde 6</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-header"><span class="card-title">Vorschau: HAK 4 vs SU9 2</span></div>
+    <div class="card-body">
+      <div class="stat-row" style="margin-bottom:14px">
+        <div class="stat-chip"><span class="n">HAK 4 Rang</span><span class="v" style="color:var(--red)">9 / 10</span></div>
+        <div class="stat-chip"><span class="n">HAK 4 Punkte</span><span class="v" style="color:var(--red)">4</span></div>
+        <div class="stat-chip"><span class="n">HAK 4 S-U-N</span><span class="v">1-2-10</span></div>
+        <div class="stat-chip"><span class="n">Hinspiel</span><span class="v" style="color:var(--red)">4:6 (SU9 verlor)</span></div>
+      </div>
+      <table style="margin-bottom:14px">
+        <thead><tr><th>HAK 4 Spieler</th><th>S / N</th><th>RL</th></tr></thead>
+        <tbody>
+          <tr><td>Michael Karschigijew</td><td>11:11</td><td>1068 ± 50</td></tr>
+          <tr><td><strong>Ursula Schönbauer</strong></td><td>13:9</td><td>1060 ± 46</td></tr>
+          <tr><td>Gabriele Hartl</td><td>13:7</td><td>1039 ± 45</td></tr>
+          <tr><td>Philipp Harb</td><td>2:6</td><td>— </td></tr>
+        </tbody>
+      </table>
+      <div class="analysis">
+        <strong>Hinspiel (DG1 R6, Heim, 10.11.2025):</strong> SU9 2 verlor 4:6.
+        Löffler schlug Karschigijew (3:0) und holte noch einen weiteren Punkt — Reindl schlug Karschigijew (3:0)
+        und Schönbauer (3:1). Petro blieb 0/3 (0:3 vs Schönbauer, 1:3 vs Hartl, 1:3 vs Karschigijew).<br><br>
+
+        <span class="good">HAK 4 ist schwach</span> — Rang 9 mit nur 4 Punkten. Das ist der zweitstärkste Abstiegskandidat
+        der Liga. <span class="good">Ein Auswärtssieg sollte möglich sein</span> bei vernünftiger Aufstellung.<br><br>
+
+        <span class="warn">Achtung:</span> Im Hinspiel verloren — trotz schwachem Gegner. Der Schlüssel ist wieder Petros Leistung.
+        Wenn SU9 2 einen stärkeren C-Spieler (Gastspiel) aufstellen kann, ist ein klarer Sieg realistisch.
+        <strong>Erwartung:</strong> <span class="good">Sieg 6:4 möglich</span>, wenn Löffler + Reindl ihre Normalform zeigen
+        und Petro zumindest 1/3 holt.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 07 ══════════════════════════ -->
+<div>
+  <div class="section-label">07 — Tabellenstand · Gruppe Ib</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Tabelle 2025/26 · Stand 05.03.2026</span></div>
+    <div class="card-body">
+      <div class="stat-row" style="margin-bottom:16px">
+        <div class="stat-chip"><span class="n">SU9 Rang</span><span class="v" style="color:var(--yellow)">6 / 10</span></div>
+        <div class="stat-chip"><span class="n">Punkte</span><span class="v" style="color:var(--yellow)">8</span></div>
+        <div class="stat-chip"><span class="n">Gespielt</span><span class="v">13</span></div>
+        <div class="stat-chip"><span class="n">Offen</span><span class="v" style="color:var(--yellow)">5</span></div>
+        <div class="stat-chip"><span class="n">Sp-V</span><span class="v" style="color:var(--red)">44:68</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Rang</th><th>Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Sp-V</th><th>P</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Naturfreunde Stadlau 10</td><td>14</td><td>10</td><td>1</td><td>3</td><td>76:36</td><td><strong>21</strong></td></tr>
+          <tr><td>2</td><td>Döbling 3</td><td>14</td><td>8</td><td>3</td><td>3</td><td>72:48</td><td><strong>19</strong></td></tr>
+          <tr><td>3</td><td>Postsportverein 5</td><td>14</td><td>7</td><td>2</td><td>5</td><td>65:55</td><td><strong>16</strong></td></tr>
+          <tr><td>4</td><td>Sportklub/Flötzersteig 12</td><td>13</td><td>5</td><td>4</td><td>4</td><td>60:52</td><td><strong>14</strong></td></tr>
+          <tr><td>5</td><td>Korneuburg 5</td><td>13</td><td>5</td><td>3</td><td>5</td><td>57:55</td><td><strong>13</strong></td></tr>
+          <tr><td>6</td><td>Uno City 2</td><td>13</td><td>4</td><td>4</td><td>5</td><td>55:53</td><td><strong>12</strong></td></tr>
+          <tr class="hl"><td>7</td><td>Langenzersdorf 6</td><td>13</td><td>4</td><td>1</td><td>8</td><td>49:61</td><td><strong>9</strong></td></tr>
+          <tr class="su9-row"><td>6*</td><td>⬤ Sportunion 9 2</td><td>13</td><td>2</td><td>4</td><td>7</td><td>44:68</td><td><strong>8</strong></td></tr>
+          <tr><td>9</td><td>Hakoah 4</td><td>13</td><td>1</td><td>2</td><td>10</td><td>35:75</td><td><strong>4</strong></td></tr>
+          <tr><td>10</td><td>Sokol Polski 2</td><td>13</td><td>1</td><td>2</td><td>10</td><td>33:77</td><td><strong>4</strong></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--dim);margin-top:6px">* Rang 6 vorläufig — UNO2 hat 1 Spiel mehr und 12 Punkte; bei gleichem Spielstand würde SU9 2 nach Sp-V auf Rang 7–8 fallen</div>
+      <div class="analysis" style="margin-top:14px">
+        SU9 2 liegt mit 8 Punkten im Mittelfeld — <span class="good">klar oberhalb der Abstiegszone</span>
+        (HAK4 und SOK2 mit je 4 Punkten). Das Spielverhältnis (44:68) ist negativ, aber der Punktevorsprung
+        auf die letzten beiden Plätze beträgt 4 Punkte bei 5 noch offenen Spielen —
+        <span class="good">Abstieg ist kein reales Risiko.</span>
+        Ziel: Rang 5–6 mit weiteren Siegen gegen HAK4 und SOK2.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 08 ══════════════════════════ -->
+<div>
+  <div class="section-label">08 — Spielerstatistiken · Saison gesamt (nur Einzel)</div>
+  <div class="two-col">
+
+    <div class="player-card">
+      <div class="player-name">Heinz Reindl</div>
+      <div class="player-sub">Pos. B (stärkster) · RL 1069 ± 53 · Rang 28 Rangliste</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einsätze</span><span class="pv">11</span></div>
+        <div class="pstat"><span class="pn">Siege</span><span class="pv" style="color:var(--green)">18</span></div>
+        <div class="pstat"><span class="pn">Niederlagen</span><span class="pv" style="color:var(--yellow)">14</span></div>
+        <div class="pstat"><span class="pn">Quote</span><span class="pv" style="color:var(--yellow)">56%</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:56%;background:var(--yellow)"></div></div>
+      <div class="perf-detail">Zuverlässigster Einzelspieler · gutes Doppel mit Löffler</div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Hannes Löffler</div>
+      <div class="player-sub">Pos. A/B variabel · RL 1052 ± 48 · Rang 30 Rangliste</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einsätze</span><span class="pv">13</span></div>
+        <div class="pstat"><span class="pn">Siege</span><span class="pv" style="color:var(--yellow)">16</span></div>
+        <div class="pstat"><span class="pn">Niederlagen</span><span class="pv" style="color:var(--red)">21</span></div>
+        <div class="pstat"><span class="pn">Quote</span><span class="pv" style="color:var(--red)">43%</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:43%;background:var(--red)"></div></div>
+      <div class="perf-detail">Meiste Einsätze · Quote unter 50% trotz guter Einzelleistungen</div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Branko Petro</div>
+      <div class="player-sub">Pos. C · RL 991 ± 62 · Rang 34 Rangliste</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einsätze</span><span class="pv">9</span></div>
+        <div class="pstat"><span class="pn">Siege</span><span class="pv" style="color:var(--red)">5</span></div>
+        <div class="pstat"><span class="pn">Niederlagen</span><span class="pv" style="color:var(--red)">20</span></div>
+        <div class="pstat"><span class="pn">Quote</span><span class="pv" style="color:var(--red)">20%</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:20%;background:var(--red)"></div></div>
+      <div class="perf-detail">⚠ Nur 20% Siegquote — klare strukturelle Schwachstelle auf Position C</div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Johannes Ishak</div>
+      <div class="player-sub">Gastspiel · RL 1042 ± 57 · Rang 31</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einsätze</span><span class="pv">3</span></div>
+        <div class="pstat"><span class="pn">Siege</span><span class="pv" style="color:var(--yellow)">2</span></div>
+        <div class="pstat"><span class="pn">Niederlagen</span><span class="pv" style="color:var(--red)">7</span></div>
+        <div class="pstat"><span class="pn">Quote</span><span class="pv" style="color:var(--red)">22%</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:22%;background:var(--red)"></div></div>
+      <div class="perf-detail">Gelegenheitsgast · ähnliches Niveau wie Petro</div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Lukas Gotthart</div>
+      <div class="player-sub">Gastspiel · RL 1121 ± 54 · Rang 25</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Einsätze</span><span class="pv">2</span></div>
+        <div class="pstat"><span class="pn">Siege</span><span class="pv" style="color:var(--yellow)">2</span></div>
+        <div class="pstat"><span class="pn">Niederlagen</span><span class="pv" style="color:var(--red)">4</span></div>
+        <div class="pstat"><span class="pn">Quote</span><span class="pv" style="color:var(--yellow)">33%</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:33%;background:var(--yellow)"></div></div>
+      <div class="perf-detail">W2-gebunden · stärker als Petro — häufigerer Einsatz empfohlen</div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-name">Weitere Gäste</div>
+      <div class="player-sub">Ai-Mei Huang · Bary Ramadan · Max Wintersteller</div>
+      <div class="pstats">
+        <div class="pstat"><span class="pn">Huang Einzel</span><span class="pv" style="color:var(--yellow)">3/5</span></div>
+        <div class="pstat"><span class="pn">Ramadan</span><span class="pv" style="color:var(--yellow)">3/5</span></div>
+        <div class="pstat"><span class="pn">Wintersteller</span><span class="pv" style="color:var(--green)">3/3</span></div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:60%;background:var(--yellow)"></div></div>
+      <div class="perf-detail">Wintersteller als Gast: 3/3 (100%) — häufigster Einsatz empfohlen bei Verfügbarkeit</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════ 09 ══════════════════════════ -->
+<div>
+  <div class="section-label">09 — Doppelstatistik · Saison 2025/26</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Doppelpaare W2</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Paar</th><th>Einsätze</th><th>Siege</th><th>Niederlagen</th><th>Quote</th></tr></thead>
+        <tbody>
+          <tr style="background:rgba(74,222,128,.05)">
+            <td><strong>Reindl / Löffler</strong></td><td>7</td>
+            <td style="color:var(--green)">5</td><td style="color:var(--red)">2</td>
+            <td><span style="color:var(--green);font-family:var(--mono);font-weight:600">71%</span></td>
+          </tr>
+          <tr>
+            <td>Löffler / Reindl (Rückspiel-Notation)</td><td>2</td>
+            <td style="color:var(--yellow)">1</td><td style="color:var(--red)">1</td>
+            <td><span style="color:var(--yellow);font-family:var(--mono)">50%</span></td>
+          </tr>
+          <tr>
+            <td>Löffler / Ishak</td><td>2</td>
+            <td style="color:var(--red)">0</td><td style="color:var(--red)">2</td>
+            <td><span style="color:var(--red);font-family:var(--mono)">0%</span></td>
+          </tr>
+          <tr>
+            <td>Gotthart / Petro</td><td>1</td>
+            <td style="color:var(--green)">1</td><td style="color:var(--red)">0</td>
+            <td><span style="color:var(--green);font-family:var(--mono)">100%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="analysis" style="margin-top:14px">
+        <span class="good">Reindl/Löffler mit 71% ist das stärkste Doppel der Mannschaft</span> — und damit
+        das verlässlichste Element in engen Spielen. <strong>Löffler/Ishak (0/2)</strong> sollte nicht mehr eingesetzt werden.
+        Das Doppel sollte immer Reindl/Löffler sein, solange beide verfügbar sind.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ 10 ══════════════════════════ -->
+<div>
+  <div class="section-label">10 — Alle Ergebnisse · Saison 2025/26</div>
+  <ul class="match-list">
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R1 · Do 18.09.2025 · Auswärts</span><span class="match-teams">Döbling 3 – SU9 2</span><span class="match-score l">6:2</span></div>
+      <div class="match-note">Petro/Reindl/Löffler · Reindl 1/3, Löffler 1/3 · Abbruch nach Spiel VIII bei 6:2</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R2 · Do 25.09.2025 · Heim</span><span class="match-teams">SU9 2 – Postsportverein 5</span><span class="match-score l">3:6</span></div>
+      <div class="match-note">Löffler/Ramadan/Reindl · Reindl 2/3, Löffler 1/3 · Alle 10 Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R3 · Do 02.10.2025 · Auswärts</span><span class="match-teams">NFS 10 – SU9 2</span><span class="match-score l">6:1</span></div>
+      <div class="match-note">Ishak/Petro/Löffler · Löffler 1/3 · Abbruch nach Spiel VII bei 6:1</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R4 · Do 16.10.2025 · Heim</span><span class="match-teams">SU9 2 – Uno City 2</span><span class="match-score d">5:5</span></div>
+      <div class="match-note">Löffler/Petro/Reindl · Reindl 2/3, Petro 1/3 · Alle 10 Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R5 · Mi 22.10.2025 · Auswärts</span><span class="match-teams">SKFL 12 – SU9 2</span><span class="match-score l">6:1</span></div>
+      <div class="match-note">Petro/Reindl/Löffler · Löffler 1/3 · Abbruch nach Spiel VII bei 6:1</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R6 · Mo 10.11.2025 · Heim</span><span class="match-teams">SU9 2 – Hakoah 4</span><span class="match-score l">4:6</span></div>
+      <div class="match-note">Petro/Löffler/Reindl · Reindl 2/3, Löffler 2/3, Petro 0/3 · Alle 10 Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R7 · Mo 17.11.2025 · Auswärts</span><span class="match-teams">Langenzersdorf 6 – SU9 2</span><span class="match-score l">6:3</span></div>
+      <div class="match-note">Petro/Löffler/Reindl · Reindl 2/3, Löffler 1/3 · Alle 10 Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R8 · Do 27.11.2025 · Heim</span><span class="match-teams">SU9 2 – Korneuburg 5</span><span class="match-score l">3:6</span></div>
+      <div class="match-note">Petro/Reindl/Löffler · WO in I + V für SU9 (KORN5 mit 2 Spielern) · Alle Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG1 · R9 · Di 02.12.2025 · Auswärts</span><span class="match-teams">Sokol Polski 2 – SU9 2</span><span class="match-score w">2:6</span></div>
+      <div class="match-note">Reindl/Löffler/Wintersteller · Wintersteller 3/3, Reindl 2/3 · Alle 9 Spiele (Abbruch 6:2)</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG2 · R1 · Do 15.01.2026 · Heim</span><span class="match-teams">SU9 2 – Döbling 3</span><span class="match-score l">3:6</span></div>
+      <div class="match-note">Ishak/Löffler/Huang · Löffler 2/3, Huang 1/3 · Alle 10 Spiele</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG2 · R2 · Fr 23.01.2026 · Auswärts</span><span class="match-teams">Postsportverein 5 – SU9 2</span><span class="match-score l">6:2</span></div>
+      <div class="match-note">Ishak/Gotthart/Petro · Gotthart 2/3 bester · Abbruch nach Spiel VIII bei 6:2</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG2 · R3 · Do 29.01.2026 · Heim</span><span class="match-teams">SU9 2 – NFS 10</span><span class="match-score l">2:6</span></div>
+      <div class="match-note">Reindl/Petro/Löffler · Reindl 1/3, Löffler 1/3, Petro 0/3 · Abbruch nach Spiel VIII bei 2:6</div>
+    </li>
+    <li class="match-item">
+      <div class="match-header"><span class="match-runde">DG2 · R5 · Do 26.02.2026 · Heim</span><span class="match-teams">SU9 2 – SKFL 12</span><span class="match-score d">5:5</span></div>
+      <div class="match-note">Löffler/Reindl/Petro · Reindl 2/3, Löffler 2/3, Petro 0/3 · Alle 10 Spiele</div>
+    </li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════ 11 ══════════════════════════ -->
+<div>
+  <div class="section-label">11 — Noch ausstehende Spiele · DG2</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">5 offene Spiele</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Datum</th><th>H/A</th><th>Gegner</th><th>Rang</th><th>Punkte</th><th>Prognose</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>Do 05.03.2026</strong></td>
+            <td style="color:var(--yellow)">Auswärts</td>
+            <td>Hakoah 4</td><td>9</td><td>4</td>
+            <td style="color:var(--green);font-family:var(--mono)">Sieg möglich</td>
+          </tr>
+          <tr>
+            <td>Fr 06.03.2026</td>
+            <td style="color:var(--yellow)">Auswärts</td>
+            <td>Uno City 2</td><td>6</td><td>12</td>
+            <td style="color:var(--yellow);font-family:var(--mono)">Offen</td>
+          </tr>
+          <tr>
+            <td>Do 19.03.2026</td>
+            <td style="color:var(--green)">Heim</td>
+            <td>Langenzersdorf 6</td><td>7</td><td>9</td>
+            <td style="color:var(--green);font-family:var(--mono)">Sieg möglich</td>
+          </tr>
+          <tr>
+            <td>Do 26.03.2026</td>
+            <td style="color:var(--yellow)">Auswärts</td>
+            <td>Korneuburg 5</td><td>5</td><td>13</td>
+            <td style="color:var(--yellow);font-family:var(--mono)">Schwierig</td>
+          </tr>
+          <tr class="hl">
+            <td>Do 16.04.2026</td>
+            <td style="color:var(--green)">Heim</td>
+            <td>Sokol Polski 2</td><td>10</td><td>4</td>
+            <td style="color:var(--green);font-family:var(--mono)">Sieg möglich</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="analysis" style="margin-top:14px">
+        <strong>Szenarien:</strong><br>
+        <span class="good">3 Siege</span> (HAK4, LENZ6, SOK2) + 1 Remis → max. 15 Punkte → <span class="good">Rang 5–6 realistisch</span><br>
+        <span class="warn">1–2 Siege</span> → 10–12 Punkte → <span class="warn">Rang 6–7</span><br><br>
+        HAK4 (heute) und SOK2 (16.04.) sind die beiden direkten Duelle gegen Abstiegskandidaten —
+        <span class="orange">beide Spiele sind Pflichtsiege für eine gute Endplatzierung.</span>
+        UNO2 (06.03.) ist das einzige Rückspiel, das noch aussteht und tabellarisch eng ist.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
